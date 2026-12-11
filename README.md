@@ -1,3 +1,56 @@
+# ⚠️ Docker-Only Deployment
+
+**This service MUST run exclusively in Docker.** Do not attempt to run it on the host machine.
+
+## Why Docker-Only?
+
+- **Isolation**: Dependencies and configuration are contained and won't conflict with the host
+- **Resource Management**: CPU, memory, and GPU resources are properly allocated and limited
+- **Port Management**: All ports are mapped consistently through Docker networking
+- **Easy Restart**: Clean stop/start cycles through Docker Compose
+- **Consistency**: Ensures the entire stack behaves identically across environments
+
+## Startup
+
+**Use the main stack script:**
+```bash
+bash /opt/core-services/scripts/stack start
+```
+
+**Or start this service directly (recommended):**
+```bash
+cd /opt/dev-projects/audiobrain
+./start.sh   # docker compose up -d --build, waits until the service responds
+```
+
+## Shutdown
+
+**Via main stack script:**
+```bash
+bash /opt/core-services/scripts/stack stop
+```
+
+**Or stop this service directly:**
+```bash
+cd /opt/dev-projects/audiobrain
+./stop.sh
+```
+
+`start.sh` and `stop.sh` use `compose.yaml` with `AUDIOBRAIN_PORT` (default
+`8937`). The image is stamped with the current git commit when
+`AUDIOBRAIN_COMMIT` is set in the environment; otherwise the fixed `local`
+tag is used and `start.sh` force-rebuilds when the running image is stale
+relative to the working tree.
+
+## Documentation
+
+For comprehensive deployment and configuration details, see:
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) - Deployment design, source audit and cutover rationale
+- [`docs/EDITABLE_SLIDER_VALUES.md`](docs/EDITABLE_SLIDER_VALUES.md) - Typed numeric readouts on slider controls
+- [`AGENTS.md`](AGENTS.md) - Repository agent instructions
+
+---
+
 # AudioBrain
 
 AudioBrain 0.3.0 turns Morphazoid instruments into an editable audio graph and a graphical performance surface. It uses VideoBrain's React, TypeScript, Vite, React Flow and Zustand foundation, with an independent audio runtime and project format.
@@ -33,7 +86,7 @@ In Shapes, **Sound mode** switches Synth, Notes and Drums / triggers without rew
 
 ## Build and perform
 
-Graph mode exposes every instrument's domain nodes. Choose **New instrument** for an empty graph or **Rename instrument** to name the current one; both changes are undoable. Add nodes from the library, connect matching port types, edit inline parameters, and replace a mapping or voice bank. Ordinary cable cycles are rejected; the Delay node contains its own bounded feedback. A connected numeric control overrides the live value while retaining the saved literal, which returns when the cable is removed.
+Graph mode exposes every instrument's domain nodes. Choose **New instrument** for an empty graph or **Rename instrument** to name the current one; both changes are undoable. Add nodes from the library, connect matching port types, edit inline parameters, and replace a mapping or voice bank. Ordinary cable cycles are rejected; the Delay node contains its own bounded feedback. A connected numeric control overrides the live value while retaining the saved literal, which returns when the cable is removed. Every numeric parameter also accepts typed input: click its readout beside the slider, type a value, and press Enter or click away to commit. Typed values clamp to the parameter range and snap to its step; Escape cancels.
 
 Select a node to name or duplicate it in the Inspector. Its stable ID survives renaming, edits, undo, export and import. A node duplicate has independent parameter values and starts without copied cables; the Presets Add action copies a complete connected instrument.
 
@@ -72,20 +125,19 @@ Run `npm run storybook` for the production component catalog on port 6006. `buil
 
 ### DGX Spark service
 
-The canonical local service is the Compose project in `/opt/audiobrain`. It
-builds the app with `/audiobrain/` as its browser base path, serves it from the
-`audiobrain-web-1` container, and publishes only
-`127.0.0.1:8937 -> 8080`. Traefik owns public HTTPS routing.
+The canonical local service is the Compose project in `/opt/dev-projects/audiobrain`, managed by `start.sh` / `stop.sh`. It builds the app with `/audiobrain/` as its browser base path, serves it from the `audiobrain-web-1` container, and publishes only `127.0.0.1:8937 -> 8080`. Traefik owns public HTTPS routing.
 
-From a clean committed checkout, build or update the service with:
+From a clean committed checkout, build or update the service with the commit-stamped image tag:
 
 ```sh
-cd /opt/audiobrain
-sudo env \
+cd /opt/dev-projects/audiobrain
+env \
   AUDIOBRAIN_COMMIT="$(git rev-parse HEAD)" \
   AUDIOBRAIN_IMAGE_TAG="$(git rev-parse --short=12 HEAD)" \
-  docker compose up -d --build --wait
+  ./start.sh
 ```
+
+Without those variables, `start.sh` uses the fixed `local` tag and force-rebuilds when the running container serves assets that differ from a fresh build of the working tree.
 
 Check the isolated service before changing Traefik:
 
