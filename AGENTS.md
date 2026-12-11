@@ -43,3 +43,12 @@ bash /opt/core-services/scripts/stack start
 ```
 
 **See:** [→ Full deployment guide](.github/instructions/instructions.md)
+
+## Testing
+
+Use the shared [test-utilities](../test-utilities/) Docker image:
+
+```bash
+docker run --rm -v /opt/dev-projects/audiobrain:/opt/dev-projects/audiobrain:ro \
+  -w /opt/dev-projects/audiobrain test-utilities npx vitest run
+```
