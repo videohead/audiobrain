@@ -1,3 +1,57 @@
+# ⚠️ Docker-Only Deployment
+
+**This service MUST run exclusively in Docker.** Do not attempt to run it on the host machine.
+
+## Why Docker-Only?
+
+- **Isolation**: Dependencies and configuration are contained and won't conflict with the host
+- **Resource Management**: CPU, memory, and GPU resources are properly allocated and limited
+- **Port Management**: All ports are mapped consistently through Docker networking
+- **Easy Restart**: Clean stop/start cycles through Docker Compose
+- **Consistency**: Ensures the entire stack behaves identically across environments
+
+## Startup
+
+**Use the main stack script:**
+```bash
+bash /opt/core-services/scripts/stack start
+```
+
+**Or start the shared-control deployment directly:**
+```bash
+cd /opt/dev-projects/audiobrain
+docker compose up -d --build
+```
+
+## Shutdown
+
+**Via main stack script:**
+```bash
+bash /opt/core-services/scripts/stack stop
+```
+
+**Or stop this service directly:**
+```bash
+cd /opt/dev-projects/audiobrain
+docker compose down
+```
+
+The alternative Traefik deployment uses `start.sh` and `stop.sh`, which select
+`compose.traefik.yaml` with `AUDIOBRAIN_PORT` (default
+`8937`). The image is stamped with the current git commit when
+`AUDIOBRAIN_COMMIT` is set in the environment; otherwise the fixed `local`
+tag is used and `start.sh` force-rebuilds when the running image is stale
+relative to the working tree.
+
+## Documentation
+
+For comprehensive deployment and configuration details, see:
+- [`docs/AGENT_SIDEBAR.md`](docs/AGENT_SIDEBAR.md) - AI agent sidebar: architecture, tools, configuration
+- [`docs/EDITABLE_SLIDER_VALUES.md`](docs/EDITABLE_SLIDER_VALUES.md) - Typed numeric readouts on slider controls
+- [`AGENTS.md`](AGENTS.md) - Repository agent instructions
+
+---
+
 # AudioBrain
 
 > **Fork notice:** this repository is a fork of [blechdom/audiobrain](https://github.com/blechdom/audiobrain). The original project and its history belong to blechdom; changes here (Dockerized development, shared control layer via [videohead/brain-control](https://github.com/videohead/brain-control)) are maintained separately.
@@ -8,8 +62,8 @@ The application includes **seven playable examples, 34 registered operators and 
 
 ## Play an instrument
 
-Use Node.js 22 or newer:
-Runs in Docker
+Use Node.js 22 or newer in Docker. Both Compose deployments require a
+`brain-control` checkout at `../brain-control`.
 
 Open `http://127.0.0.1:5178`, choose an instrument, enable audio, and press Play. Audio activation and transport are separate controls. Space plays or pauses when focus is outside a control; Escape stops sounding voices. Built-in instruments need no microphone, MIDI device, account or network service.
 
@@ -31,7 +85,7 @@ In Shapes, **Sound mode** switches Synth, Notes and Drums / triggers without rew
 
 ## Build and perform
 
-Graph mode exposes every instrument's domain nodes. Choose **New instrument** for an empty graph or **Rename instrument** to name the current one; both changes are undoable. Add nodes from the library, connect matching port types, edit inline parameters, and replace a mapping or voice bank. Ordinary cable cycles are rejected; the Delay node contains its own bounded feedback. A connected numeric control overrides the live value while retaining the saved literal, which returns when the cable is removed.
+Graph mode exposes every instrument's domain nodes. Choose **New instrument** for an empty graph or **Rename instrument** to name the current one; both changes are undoable. Add nodes from the library, connect matching port types, edit inline parameters, and replace a mapping or voice bank. Ordinary cable cycles are rejected; the Delay node contains its own bounded feedback. A connected numeric control overrides the live value while retaining the saved literal, which returns when the cable is removed. Every numeric parameter also accepts typed input: click its readout beside the slider, type a value, and press Enter or click away to commit. Typed values clamp to the parameter range and snap to its step; Escape cancels.
 
 Select a node to name or duplicate it in the Inspector. Its stable ID survives renaming, edits, undo, export and import. A node duplicate has independent parameter values and starts without copied cables; the Presets Add action copies a complete connected instrument.
 
@@ -66,6 +120,33 @@ npm run test:e2e
 
 Run `npm run storybook` for the production component catalog on port 6006.  `npm run build:storybook` produces a static copy.
 
+### Alternative Traefik service
+
+The canonical local service is the Compose project in `/opt/dev-projects/audiobrain`, managed by `start.sh` / `stop.sh`. It builds the app with `/audiobrain/` as its browser base path, serves it from the `audiobrain-web-1` container, and publishes only `127.0.0.1:8937 -> 8080`. Traefik owns public HTTPS routing.
+
+From a clean committed checkout, build or update the service with the commit-stamped image tag:
+
+```sh
+cd /opt/dev-projects/audiobrain
+env \
+  AUDIOBRAIN_COMMIT="$(git rev-parse HEAD)" \
+  AUDIOBRAIN_IMAGE_TAG="$(git rev-parse --short=12 HEAD)" \
+  ./start.sh
+```
+
+Without those variables, `start.sh` uses the fixed `local` tag and force-rebuilds when the running container serves assets that differ from a fresh build of the working tree.
+
+Check the isolated service before changing Traefik:
+
+```sh
+curl -fsS http://127.0.0.1:8937/healthz
+curl -fsS http://127.0.0.1:8937/build.json
+```
+
+The public router maps `https://videohead.duckdns.org/audiobrain/` to this
+loopback service and strips the prefix. Both deployments require the shared
+`../brain-control` checkout at build time.
+
 ## Architecture and source inventory
 
 The [module review table](design_docs/MODULE_LIST.md) lists shipped and candidate modules with descriptions, I/O, controls and sources. The [design docs](design_docs/README.md) collect the full Morphazoid abstraction atlas, page-by-page survey, source registries, current node inventory and adapter design options.
@@ -81,4 +162,4 @@ The [module review table](design_docs/MODULE_LIST.md) lists shipped and candidat
 | [Live integrations](docs/INTEGRATION.md) | VideoBrain pairing, direction/authority and local OSC gateway |
 | [Provenance](docs/PROVENANCE.md) | Source commits, adapted code, retained licenses and parity limits |
 
-Source baselines: VideoBrain `b7af64b1c1615eb521209b480856bff95b33a71f` and Morphazoid `81d3530e80403976880f7161555820496c4e382e`. Source-audit links point to those fixed GitHub revisions. Runtime dependencies are contained in this repository.
+Source baselines: VideoBrain `b7af64b1c1615eb521209b480856bff95b33a71f` and Morphazoid `81d3530e80403976880f7161555820496c4e382e`. Source-audit links point to those fixed GitHub revisions.

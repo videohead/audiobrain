@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Pin } from 'lucide-react';
 import type { ParameterEntry } from '../graph';
+import { NumericValueInput } from './NumericValueInput';
 
 type Parameter = ParameterEntry;
 const choiceLabels: Record<string, string> = { continuous: 'Synth', notes: 'Notes', triggers: 'Drums / triggers' };
@@ -33,7 +34,13 @@ export function ParameterControl({ nodeId, parameter, value, liveValue, wired, o
       onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
       <div className="parameter-heading">
         <label htmlFor={inputId}>{parameter.label}</label>
-        <output htmlFor={inputId}>{formatValue(value, unit)}</output>
+        {parameter.type === 'number' ? (
+          <NumericValueInput className="parameter-value" value={Number(value)} step={parameter.step} min={parameter.min} max={parameter.max}
+            label={parameter.label} unit={unit}
+            onCommit={(next) => { onBegin?.(gesture); try { onChange(next); } finally { onEnd?.(gesture); } }} />
+        ) : (
+          <output htmlFor={inputId}>{formatValue(value, unit)}</output>
+        )}
         {onPin && <button className="pin-button" type="button" onClick={onPin} aria-label={`Add ${parameter.label} to performance`} title="Add to performance"><Pin size={12} /></button>}
       </div>
       {parameter.type === 'number' ? (
