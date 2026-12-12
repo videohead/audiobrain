@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: Dockerfile
       additional_contexts:
-        brain-control: ../brain-control
+        controlbrain: ../controlbrain
       args:
         AUDIOBRAIN_BASE_PATH: /audiobrain/
         AUDIOBRAIN_COMMIT: ${AUDIOBRAIN_COMMIT:?AUDIOBRAIN_COMMIT is required}

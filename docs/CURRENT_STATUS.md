@@ -18,7 +18,7 @@ Snapshot of AudioBrain **0.3.0** (`package.json`), compiled from the README, the
 | Presets | 7 playable presets plus a searchable library of 1,479 original Morphazoid records in 126 collections *(per docs)*. All 11 original L-System grammars and 10 graph topologies are "Graph ready". Load/Add/export/import of presets. |
 | Performance | Arrange / Perform / fullscreen, pinned parameters and views, independent layout. |
 | Audio runtime | Native rack with a 25 ms timer and 100 ms lookahead. Caps of 96 voices globally and 32 per bank. Oscillator, filter, delay, stereo pan, mic input, MIDI input and selected MIDI output, RMS level. |
-| Integrations | `brain.control.v1` scalar pairing with VideoBrain, plus a local OSC gateway (`brain-relay` Docker service from the shared `../brain-control` package). |
+| Integrations | `brain.control.v1` scalar pairing with VideoBrain, plus a local OSC gateway (`brain-relay` Docker service from the shared `../controlbrain` package). |
 | Tests | Vitest unit tests (graph, store, runtime, presets, adapters, instruments), Node tests (OSC, parity, presets) and Playwright specs, including offline audio rendering. |
 | Docs and tooling | Parity ledger and checker, preset extraction/validation scripts, design survey, Storybook stories. |
 

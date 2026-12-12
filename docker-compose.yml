@@ -1,6 +1,6 @@
-# The OSC gateway (and optional Companion control) is the shared relay in ../brain-control.
+# The OSC gateway (and optional Companion control) is the shared relay in ../controlbrain.
 include:
-  - path: ../brain-control/docker-compose.yml
+  - path: ../controlbrain/docker-compose.yml
 
 services:
   audiobrain-web:
@@ -8,7 +8,7 @@ services:
       context: .
       dockerfile: Dockerfile.web
       additional_contexts:
-        brain-control: ../brain-control
+        controlbrain: ../controlbrain
     image: audiobrain-web
     container_name: audiobrain-web
     restart: unless-stopped
@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       additional_contexts:
-        brain-control: ../brain-control
+        controlbrain: ../controlbrain
     image: audiobrain-dev
     container_name: audiobrain-dev
     ports:
@@ -30,7 +30,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - ../brain-control:/brain-control
+      - ../controlbrain:/controlbrain
     environment:
       - CHOKIDAR_USEPOLLING=true
 
@@ -41,7 +41,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       additional_contexts:
-        brain-control: ../brain-control
+        controlbrain: ../controlbrain
     image: audiobrain-dev
     container_name: audiobrain-storybook
     command: ["npm", "run", "storybook", "--", "--host", "0.0.0.0"]
@@ -50,4 +50,4 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - ../brain-control:/brain-control
+      - ../controlbrain:/controlbrain

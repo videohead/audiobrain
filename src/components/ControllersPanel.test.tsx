@@ -21,6 +21,7 @@ describe('ControllersPanel (provisional UI)', () => {
   it('states that it is incomplete and points to the research document', () => {
     render(<ControllersPanel project={project} />);
     expect(screen.getByRole('note')).toHaveTextContent(/Incomplete/);
+    expect(screen.getByRole('note')).toHaveTextContent('../controlbrain');
     expect(screen.getByRole('note')).toHaveTextContent('CENTRAL_CONTROL.md');
   });
   it('saves a transport mapping and lists it', async () => {

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM node:22-alpine AS build
 
-COPY --from=brain-control . /brain-control
+COPY --from=controlbrain . /controlbrain
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

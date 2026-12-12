@@ -85,7 +85,7 @@ multiple arguments and timetags are not implemented. Each OSC In/Out node select
 one explicit address; unknown addresses are ignored. The adapter bounds traffic
 and queued bytes, suppresses direct echoes and closes its socket on disconnect.
 
-A real local UDP gateway is provided by the shared relay in `../brain-control`
+A real local UDP gateway is provided by the shared relay in `../controlbrain`
 (`server/osc-gateway.mjs`, image `brain-relay`):
 
 ```sh

@@ -1,6 +1,8 @@
 # Control extraction plan: shared MIDI, Companion and WebSocket control
 
-**Status (2026-11-03):** steps 1 to 6 are done in code, plus mapping-file import/export. **The controller UI is incomplete** and step 7 (shared UI) is deferred, because centralized control and remote learn need research first. See [`brain-control/docs/CENTRAL_CONTROL.md`](../../brain-control/docs/CENTRAL_CONTROL.md). See [Progress](#progress).
+**Status (2026-11-03):** steps 1 to 6 are done in code, plus mapping-file import/export. **The controller UI is incomplete** and step 7 (shared UI) is deferred, because centralized control and remote learn need research first. See [`controlbrain/docs/CENTRAL_CONTROL.md`](../../controlbrain/docs/CENTRAL_CONTROL.md). See [Progress](#progress).
+
+The shared repository was subsequently renamed from `brain-control` to `controlbrain`. Historical paths and packaging examples below describe the original extraction; AudioBrain now uses `../controlbrain`.
 
 Plan for extracting VideoBrain's controller code into a reusable package that AudioBrain can also use. **Nothing has been moved yet.** This document fixes the interfaces and the order of work first. It is based on reading the code in both repos, but no extracted code has been run.
 
@@ -216,7 +218,7 @@ Each extraction was preceded by characterization tests written against VideoBrai
 
 ### Done: mapping files (JSON import and export)
 
-Added at the request that MIDI, OSC and Bitfocus mappings be importable and exportable as JSON in a format other programs and hardware can work with. The full specification is [`../../brain-control/docs/MAPPING_FORMAT.md`](../../brain-control/docs/MAPPING_FORMAT.md).
+Added at the request that MIDI, OSC and Bitfocus mappings be importable and exportable as JSON in a format other programs and hardware can work with. The full specification is [`../../controlbrain/docs/MAPPING_FORMAT.md`](../../controlbrain/docs/MAPPING_FORMAT.md).
 
 **Honest scope of "interchangeable".** No common mapping standard exists for MIDI or OSC, and Companion's export is a whole-installation config. So the deliverable is one documented format (`brain.mappings` v1, published JSON Schema, standard protocol vocabulary) plus one-way exports to interfaces that do exist: an OSCQuery namespace and an HTTP request list for Companion. MIDI hardware itself does not import JSON.
 
@@ -257,7 +259,7 @@ Options: `storageKey`, `app` (written into exported files) and an optional `stor
 
 **Evidence.** The 54 VideoBrain control and dialog tests, written before the extraction, pass unchanged against the new structure. `brain-control` gained 16 tests that run the core against a fake host with no VideoBrain code. The whole VideoBrain suite is identical to the baseline at HEAD (1,204 pass; the one old `projectStore.test.ts` failure and 29 lint problems are unchanged), and the web and control images build.
 
-**Pinned, not built:** generic MIDI/OSC import and export through an adapter registry and a CSV binding table, Stream Deck specifics, and the test plan: [`brain-control/docs/INTEROP_ROADMAP.md`](../../brain-control/docs/INTEROP_ROADMAP.md). **Stream Deck is confirmed as a target**; other controllers and OSC details are to be determined.
+**Pinned, not built:** generic MIDI/OSC import and export through an adapter registry and a CSV binding table, Stream Deck specifics, and the test plan: [`controlbrain/docs/INTEROP_ROADMAP.md`](../../controlbrain/docs/INTEROP_ROADMAP.md). **Stream Deck is confirmed as a target**; other controllers and OSC details are to be determined.
 
 ### Done in code, UI incomplete: step 6, AudioBrain adoption
 
@@ -266,7 +268,7 @@ Options: `storageKey`, `app` (written into exported files) and an optional `stor
 | Actions: `parameter` (absolute, set, toggle, momentary) and `transport` (play, pause, toggle, reset, panic) | `src/control/actions.ts` |
 | `ControlHost` adapter over the project store and runtime transport | `src/control/controller.ts` (`controller.initialize(runtime)`) |
 | Provisional Controllers panel, opened from a new top-bar button | `src/components/ControllersPanel.tsx` |
-| Companion default: relay on loopback port 8934 | `../brain-control/docker-compose.yml` (`CONTROL_API_KEY` enables it) |
+| Companion default: relay on loopback port 8934 | `../controlbrain/docker-compose.yml` (`CONTROL_API_KEY` enables it) |
 
 **Behavior.** Parameter actions set the saved literal through the store, so a gesture is one undo step. A parameter driven by a cable, a text parameter, a missing node and a second hold of the same parameter are all rejected. Like VideoBrain, every action needs the controller armed, including `panic`. Controller MIDI is separate from MIDI In nodes, so one input can both fire a mapping and feed a node.
 

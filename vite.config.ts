@@ -37,8 +37,8 @@ export default defineConfig({
     },
   }],
   server: {
-    // @brain/control is linked from a sibling directory (mounted at /brain-control in Docker).
-    fs: { allow: ['.', '../brain-control', '/brain-control'] },
+    // @brain/control is linked from a sibling directory (mounted at /controlbrain in Docker).
+    fs: { allow: ['.', '../controlbrain', '/controlbrain'] },
     // Dev server proxy: forward /api/llm/ to the local LiteLLM instance
     // so the agent sidebar works identically in dev and production.
     proxy: {

@@ -74,7 +74,7 @@ export function ControllersPanel({ project }: { project: GraphDocument }) {
   };
 
   return <div className="connections-content controllers-content">
-    <p className="connection-note controllers-incomplete" role="note"><strong>Incomplete.</strong> This panel is a provisional interface for the shared controller in <code>../brain-control</code>. Centralized control and remote learn are still being researched, so expect this UI to change. See <code>brain-control/docs/CENTRAL_CONTROL.md</code>.</p>
+    <p className="connection-note controllers-incomplete" role="note"><strong>Incomplete.</strong> This panel is a provisional interface for the shared controller in <code>../controlbrain</code>. Centralized control and remote learn are still being researched, so expect this UI to change. See <code>controlbrain/docs/CENTRAL_CONTROL.md</code>.</p>
     <div className="connection-status"><label><input type="checkbox" checked={state.armed} onChange={(event) => controller.arm(event.target.checked)} /> Armed</label>
       <span role="status">MIDI: {state.midiState} · Companion: {state.bridgeState}</span></div>
     {state.error ? <p className="connection-error" role="alert">{state.error}</p> : null}

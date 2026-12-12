@@ -54,7 +54,7 @@ For comprehensive deployment and configuration details, see:
 
 # AudioBrain
 
-> **Fork notice:** this repository is a fork of [blechdom/audiobrain](https://github.com/blechdom/audiobrain). The original project and its history belong to blechdom; changes here (Dockerized development, shared control layer via [videohead/brain-control](https://github.com/videohead/brain-control)) are maintained separately.
+> **Fork notice:** this repository is a fork of [blechdom/audiobrain](https://github.com/blechdom/audiobrain). The original project and its history belong to blechdom; changes here (Dockerized development, shared control layer via [videohead/controlbrain](https://github.com/videohead/controlbrain)) are maintained separately.
 
 AudioBrain 0.3.0 turns Morphazoid instruments into an editable audio graph and a graphical performance surface. It uses VideoBrain's React, TypeScript, Vite, React Flow and Zustand foundation, with an independent audio runtime and project format.
 
@@ -63,7 +63,7 @@ The application includes **seven playable examples, 34 registered operators and 
 ## Play an instrument
 
 Use Node.js 22 or newer in Docker. Both Compose deployments require a
-`brain-control` checkout at `../brain-control`.
+`controlbrain` checkout at `../controlbrain`.
 
 Open `http://127.0.0.1:5178`, choose an instrument, enable audio, and press Play. Audio activation and transport are separate controls. Space plays or pauses when focus is outside a control; Escape stops sounding voices. Built-in instruments need no microphone, MIDI device, account or network service.
 
@@ -100,7 +100,7 @@ The [authoritative operator catalog](contracts/operator-catalog.json) supplies a
 - Oscillator, gain, low/high/band-pass filter, delay, stereo pan, microphone input, audio output and RMS level analysis.
 - MIDI In/Out, OSC In/Out and Brain Control In/Out adapters.
 
-Microphone and MIDI each require explicit session activation; MIDI output additionally requires a selected output device. OSC uses the optional shared relay in `../brain-control` (`docker compose up brain-relay`). VideoBrain pairing exchanges selected scalar controls: AudioBrain exports evaluated graph controls, while the VideoBrain companion sends and receives selected saved numeric parameter literals. See [integration setup and limitations](docs/INTEGRATION.md).
+Microphone and MIDI each require explicit session activation; MIDI output additionally requires a selected output device. OSC uses the optional shared relay in `../controlbrain` (`docker compose up brain-relay`). VideoBrain pairing exchanges selected scalar controls: AudioBrain exports evaluated graph controls, while the VideoBrain companion sends and receives selected saved numeric parameter literals. See [integration setup and limitations](docs/INTEGRATION.md).
 
 ## Current scope
 
@@ -145,7 +145,7 @@ curl -fsS http://127.0.0.1:8937/build.json
 
 The public router maps `https://videohead.duckdns.org/audiobrain/` to this
 loopback service and strips the prefix. Both deployments require the shared
-`../brain-control` checkout at build time.
+`../controlbrain` checkout at build time.
 
 ## Architecture and source inventory
 
