@@ -9,6 +9,11 @@ services:
       args:
         AUDIOBRAIN_BASE_PATH: /audiobrain/
         AUDIOBRAIN_COMMIT: ${AUDIOBRAIN_COMMIT:?AUDIOBRAIN_COMMIT is required}
+        LLM_BASE_URL: ${LLM_BASE_URL:-/api/llm/v1}
+        LLM_API_KEY: ${LLM_API_KEY:-}
+        LLM_MODEL: ${LLM_MODEL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     restart: unless-stopped
     init: true
     read_only: true

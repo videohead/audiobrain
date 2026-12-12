@@ -38,3 +38,63 @@
 .parameter-heading .parameter-value:focus{border-color:var(--node-accent,var(--acid));outline:none;background:#0b0e14}
 .compact .parameter-heading .parameter-value,.surface-widget .parameter-heading .parameter-value{font-size:9px;width:44px}
 .expanded .parameter-heading .parameter-value{font-size:11px}
+
+/* ── Agent chat sidebar ───────────────────────────────────────── */
+.agent-sidebar{width:320px;max-width:35%;flex:none;border-left:1px solid var(--line);background:#0d1016;display:flex;flex-direction:column;min-height:0;z-index:1}
+.chat-panel{display:flex;flex-direction:column;height:100%;min-height:0}
+.chat-header{display:flex;align-items:center;gap:8px;padding:0 12px;height:42px;flex:none;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.chat-header h2{font-size:12px;font-weight:600;margin:0;color:var(--ink)}
+.chat-header-actions{display:flex;gap:2px;margin-left:auto}
+.chat-status-pill{font:9px ui-monospace,monospace;padding:3px 7px;border-radius:4px;border:1px solid var(--line);background:var(--surface-soft);color:var(--muted);cursor:pointer;white-space:nowrap}
+.chat-status-pill:hover{border-color:var(--acid)}
+.chat-status-pill.configured{color:var(--acid);border-color:#414b2b;background:#1a2318}
+.chat-status-pill.unconfigured{color:var(--violet);border-color:#3a2d5c;background:#1b1530}
+.chat-messages{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:var(--line-bright) transparent}
+.chat-bubble{padding:8px 10px;border-radius:7px;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word}
+.chat-bubble-user{margin-left:28px;background:rgba(168,140,255,.12);border:1px solid rgba(168,140,255,.25);color:var(--ink)}
+.chat-bubble-assistant{margin-right:28px;background:var(--surface-raised);color:var(--ink)}
+.chat-bubble-tool{font:10px ui-monospace,monospace;color:var(--dim);padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-bubble-error{background:rgba(255,107,115,.12);border:1px solid rgba(255,107,115,.3);color:#ffb3b8;font-size:10px}
+.chat-thinking{font-size:10px;color:var(--dim);padding:4px 8px;animation:pulse-dim 1.2s ease-in-out infinite}
+@keyframes pulse-dim{0%,100%{opacity:.4}50%{opacity:1}}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:5px;padding:6px 12px}
+.suggestion-chip{font-size:9px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface-soft);color:var(--muted);white-space:nowrap}
+.suggestion-chip:hover:not(:disabled){border-color:var(--acid);color:var(--ink)}
+.chat-input-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:#0b0e14}
+.chat-input{flex:1;min-width:0;background:var(--surface-soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--ink)}
+.chat-input::placeholder{color:var(--dim)}
+.chat-input:focus{outline:none;border-color:var(--acid)}
+.chat-send-button{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--acid);color:#17200b;flex:none}
+.chat-send-button:disabled{background:var(--surface-soft);color:var(--dim)}
+.chat-send-button:hover:not(:disabled){filter:brightness(1.1)}
+
+/* ── Agent LLM settings ───────────────────────────────────────── */
+.chat-settings{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chat-settings-help{font-size:10px;color:var(--muted);line-height:1.6;margin:0}
+.chat-settings-field{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted)}
+.chat-settings-field input{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px;font:11px ui-monospace,monospace;color:var(--ink)}
+.chat-settings-field input:focus{outline:none;border-color:var(--acid)}
+.chat-settings-field input::placeholder{color:var(--dim)}
+.chat-settings-checkbox{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--dim);cursor:pointer}
+.chat-settings-checkbox input{width:auto;margin:0;cursor:pointer}
+.chat-settings-model-row{display:flex;align-items:flex-end;gap:8px}
+.chat-settings-model-row>.chat-settings-field{flex:1}
+.chat-settings-model-row>.secondary-button{flex:none;margin:0;white-space:nowrap}
+.chat-settings-select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px;font:10px ui-monospace,monospace;color:var(--ink)}
+.chat-settings-status{font-size:10px;padding:4px 0}
+.chat-settings-status.error{color:var(--coral)}
+.chat-settings-status.success{color:var(--acid)}
+.chat-settings-actions{display:flex;gap:8px;padding-top:4px}
+.chat-settings-actions .secondary-button{margin:0}
+.spinning{animation:spin 1s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── Agent toggle button in topbar ────────────────────────────── */
+.agent-toggle{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:10px;font-weight:600;color:var(--muted);background:transparent}
+.agent-toggle:hover{border-color:var(--acid);color:var(--ink)}
+.agent-toggle.active{background:#1a2318;color:var(--acid);border-color:#414b2b}
+
+/* ── Chat sidebar responsive ──────────────────────────────────── */
+@media(max-width:1150px){.agent-sidebar{width:280px}}
+@media(max-width:850px){.agent-sidebar{width:260px;max-width:38%}}
+@media(max-width:650px){.agent-sidebar{position:fixed;top:0;right:0;bottom:0;width:min(320px,85vw);max-width:none;z-index:20;box-shadow:-10px 0 40px #000a}.agent-sidebar-backdrop{position:fixed;inset:0;background:#0007;z-index:19}}

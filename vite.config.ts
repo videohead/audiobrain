@@ -22,6 +22,9 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(packageMetadata.version),
     __COMMIT_SHA__: JSON.stringify(commit),
+    __LLM_BASE_URL__: JSON.stringify(process.env.LLM_BASE_URL ?? ''),
+    __LLM_API_KEY__: JSON.stringify(process.env.LLM_API_KEY ?? ''),
+    __LLM_MODEL__: JSON.stringify(process.env.LLM_MODEL ?? ''),
   },
   plugins: [react(), {
     name: 'audiobrain-build-identity',
@@ -33,6 +36,17 @@ export default defineConfig({
       });
     },
   }],
+  server: {
+    // Dev server proxy: forward /api/llm/ to the local LiteLLM instance
+    // so the agent sidebar works identically in dev and production.
+    proxy: {
+      '/api/llm/': {
+        target: 'http://127.0.0.1:4200',
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api\/llm\//, '/'),
+      },
+    },
+  },
   build: {
     target: 'es2022',
     sourcemap: true,

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Activity, ArrowUpRight, AudioLines, ChevronDown, CircleHelp, Copy, Download, Expand, FolderOpen, FilePlus2, Grip, LayoutGrid, Network, Pause, Pencil, Pin, Play, Plus, Radio, Redo2, RotateCcw, Search, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import { useEffect, useRef, useMemo, useState, useSyncExternalStore } from 'react';
+import { Activity, ArrowUpRight, AudioLines, Bot, ChevronDown, CircleHelp, Copy, Download, Expand, FolderOpen, FilePlus2, Grip, LayoutGrid, Network, Pause, Pencil, Pin, Play, Plus, Radio, Redo2, RotateCcw, Search, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { GRAPH_LIMITS, OPERATOR_DEFINITIONS, PRESETS, getOperatorDefinition, createId, parseGraphDocument, serializeGraphDocument } from './graph';
 import { projectStore, useProjectStore } from './store';
 import { AudioBrainRuntime } from './runtime/AudioBrainRuntime';
@@ -13,6 +13,7 @@ import { nodePresentation } from './components/presentation';
 import { PerformanceSurface } from './performance/PerformanceSurface';
 import { ShapesPlayheadControls } from './performance/ShapesPlayheadControls';
 import { PresetLibrary } from './components/PresetLibrary';
+import { ChatPanel } from './components/ChatPanel';
 import { PRESET_LIBRARY_ENTRIES, buildPresetGraph, exportPresetDefinition, graphPresetDefinition, serializePresetDefinition, parsePresetDefinition, reconstructPreset } from './presets';
 
 type Mode = 'graph' | 'arrange' | 'perform';
@@ -30,6 +31,8 @@ export function App() {
   const [draftTitle, setDraftTitle] = useState('');
   const [presetBusyId, setPresetBusyId] = useState<string | null>(null);
   const [presetError, setPresetError] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const agentStore = useMemo(() => ({ getState: () => projectStore.getState() }), []);
   const presetRequest = useRef(0);
   const importInput = useRef<HTMLInputElement>(null);
   const fullscreen = useRef<HTMLDivElement>(null);
@@ -118,6 +121,7 @@ export function App() {
       <div className="topbar-actions"><button className="icon-button" title="New instrument" aria-label="New instrument" onClick={() => { store.loadProject({ documentType: 'audiobrain.project', schemaVersion: 1, id: createId('project'), title: 'Untitled Morphazoid', nodes: [], edges: [], performance: { version: 1, columns: 12, widgets: [] } }); setNotice(null); setMode('graph'); }}><FilePlus2 size={17} /></button><button className="icon-button" title="Import project" aria-label="Import project" onClick={() => importInput.current?.click()}><FolderOpen size={17} /></button>
         <button className="icon-button" title="Export project" aria-label="Export project" onClick={save}><Download size={17} /></button>
         <button className="icon-button" title="Help" aria-label="Help" onClick={() => setDialog('help')}><CircleHelp size={17} /></button>
+        <button className={`agent-toggle ${chatOpen ? 'active' : ''}`} title="Agent sidebar" aria-label="Toggle agent sidebar" onClick={() => setChatOpen(o => !o)}><Bot size={15} /> Agent</button>
       </div>
     </header>
     <div className="projectbar">
@@ -162,6 +166,8 @@ export function App() {
         </div>}
         {mode === 'graph' && !selected && <div className="performance-tip"><Pin size={14} /><p>Pin any node control to this surface.<br /><button onClick={() => setMode('arrange')}>Arrange your instrument <ArrowUpRight size={12} /></button></p></div>}
       </section>
+      {chatOpen && <aside className="agent-sidebar"><ChatPanel store={agentStore} onCollapse={() => setChatOpen(false)} /></aside>}
+      {chatOpen && <div className="agent-sidebar-backdrop" onClick={() => setChatOpen(false)} />}
     </main>
     {summary && <div className="notice" role={store.error ? 'alert' : 'status'}><span>{summary}</span><button aria-label="Dismiss message" onClick={() => { setNotice(null); store.clearError(); }}><X size={13} /></button></div>}
     <footer className="statusbar"><span><i className={`status-dot ${audioOn ? 'live' : ''}`} />{audioOn ? 'Audio engine running' : 'Audio off'}<span className="status-detail"> · {snapshot.voiceCount} voices</span></span><span className="local-status">LOCAL FIRST · NO ACCOUNT NEEDED</span><button onClick={() => setDialog('connections')}><Radio size={12} /> Connections</button></footer>

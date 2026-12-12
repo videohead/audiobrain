@@ -45,6 +45,7 @@ relative to the working tree.
 ## Documentation
 
 For comprehensive deployment and configuration details, see:
+- [`docs/AGENT_SIDEBAR.md`](docs/AGENT_SIDEBAR.md) - AI agent sidebar: architecture, tools, configuration
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) - Deployment design, source audit and cutover rationale
 - [`docs/EDITABLE_SLIDER_VALUES.md`](docs/EDITABLE_SLIDER_VALUES.md) - Typed numeric readouts on slider controls
 - [`AGENTS.md`](AGENTS.md) - Repository agent instructions
